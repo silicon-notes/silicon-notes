@@ -32,3 +32,7 @@ SITE_URL=https://silicon-notes.github.io/silicon-notes GITHUB_REPOSITORY=silicon
 main 保留源码。首次发布已使用 gh-pages 根目录托管构建结果。仅发布构建目录中的文件，包含隐藏文件 .nojekyll。不要将模板、依赖和测试稿放入发布分支。
 
 发布后查看 [Actions](https://github.com/silicon-notes/silicon-notes/actions) 的部署记录，核实目标提交与 deploy 结果。随后访问[首页](https://silicon-notes.github.io/silicon-notes/)，检查栏目、搜索、主题和文章直链。若出现异常，撤销引起问题的源码提交，从上个通过验收的版本重新构建并发布。保留 Git 历史，不强推。
+
+## 自动发布
+
+合并到 main 后，Silicon Notes Pages 工作流先运行测试，再生成静态文件。发布作业把构建结果同步到 gh-pages，向 GitHub 请求构建，并对比线上 version.txt 与源码提交号。自动化不会强制覆盖发生冲突的提交。如果测试失败，检查失败步骤和对应的 Markdown 文件，修改后重新提交。更新发布分支后如需重新构建，可在 Actions 中选择 Silicon Notes Pages，点击 Run workflow 并选择 main。

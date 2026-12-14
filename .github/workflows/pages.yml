@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: silicon-notes-release
   cancel-in-progress: false
 
 jobs:
@@ -23,23 +23,63 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
-      - id: pages
-        uses: actions/configure-pages@v5
       - run: npm run build
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
-      - uses: actions/upload-pages-artifact@v3
+          SITE_URL: https://silicon-notes.github.io/silicon-notes
+      - uses: actions/upload-artifact@v6
         with:
-          path: dist
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - id: publish
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          path: public
+      - uses: actions/download-artifact@v7
+        with:
+          name: site
+          path: output
+      - name: Publish tested files to the Pages source branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test -s output/index.html
+          test -s output/search.json
+          test -s output/sitemap.xml
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          touch output/.nojekyll
+          echo "$GITHUB_SHA" >output/version.txt
+          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='CNAME' output/ public/
+          cd public
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish from main $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Verify the published revision and content
+        run: |
+          url=https://silicon-notes.github.io/silicon-notes
+          for i in {1..30}; do
+            if [ "$(curl --max-time 10 -fsS "$url/version.txt?rev=$GITHUB_SHA-$i")" = "$GITHUB_SHA" ]; then
+              curl -fsS "$url/?rev=$GITHUB_SHA" | grep -q '硅基笔记'
+              curl -fsS "$url/search.json?rev=$GITHUB_SHA" | grep -q 'Codex'
+              exit 0
+            fi
+            sleep 8
+          done
+          echo 'Published version did not match the requested commit.'
+          exit 1
