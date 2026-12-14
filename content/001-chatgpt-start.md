@@ -5,8 +5,6 @@ date: "2026-12-14"
 category: chatgpt
 tags: ["AI 入门", "ChatGPT", "Gmail"]
 summary: "就干一件事：把正版ChatGPT装好，成功登录。"
-layout: device-guide
-number: "001"
 draft: false
 ---
 
@@ -56,6 +54,7 @@ ChatGPT
 
 认准开发者OpenAI，别下成那些名字长得差不多的山寨软件。
 
+
 ### 安卓用户
 
 安卓用户可以通过Google Play下载安装。
@@ -83,8 +82,6 @@ ChatGPT
 软件有了，接下来就是账号。
 
 个人比较推荐使用Google邮箱，后续登录其他支持Google登录的AI工具也比较方便。
-
-苹果用户如果已有自己的美区 Apple ID，也可以在 App Store 搜索 Gmail，下载安装谷歌邮箱 App，再按照提示注册或登录。
 
 已经有谷歌账号的朋友直接跳过。
 

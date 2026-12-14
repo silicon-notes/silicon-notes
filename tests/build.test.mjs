@@ -58,26 +58,20 @@ for(const [name,data] of Object.entries({
   test('阻止发布 · '+name,t=>assert.notEqual(build(t,data).status,0));
 }
 
-test('001 教程的设备、官方链接、原文和索引',t=>{
+test('001 教程以普通文章发布，保留原文与链接',t=>{
   const source=fs.readFileSync('content/001-chatgpt-start.md','utf8');
-  const r=build(t,{guide:source});
+  const r=build(t,{post:source});
   assert.equal(r.status,0,r.stderr);
   const path='posts/chatgpt-start/';
   const html=r.read(path+'index.html');
-  assert.equal(html.match(/role="tabpanel"/g).length,3);
-  assert.equal(html.match(/class="copy"/g).length,4);
-  assert.match(html,/下载安装谷歌邮箱 App/);
+  assert.match(html,/class="prose"/);
+  assert.doesNotMatch(html,/role="tabpanel"|相关商业资源待核验，暂不展示|下载安装谷歌邮箱 App/);
   assert.match(html,/好家伙，最难的两步直接给我跳过去了。/);
-  assert.equal(html.match(/<section id="s[1-4]"/g).length,4);
+  assert.match(html,/车刚买回来，没必要第一天就研究怎么改发动机。/);
   for(const file of ['index.html','chatgpt/index.html','sitemap.xml','search.json']){
     assert.ok(r.read(file).includes(path));
   }
-  for(const link of ['https://v1.xiaozhu235.com/zhuce/cd=IUugyryw','https://v1.xiaozhu235.com/zhuce/cd=A4hWuGwR','https://zhiheai.vip']){
+  for(const link of ['https://v1.xiaozhu235.com/zhuce/cd=IUugyryw','https://v1.xiaozhu235.com/zhuce/cd=A4hWuGwR','https://zhiheai.vip','https://play.google.com/store/apps/details?id=com.openai.chatgpt','https://chatgpt.com/','https://chatgpt.com/download/','https://accounts.google.com/signup']){
     assert.ok(html.includes('href="'+link+'"'));
   }
-  assert.match(html,/如果注册有困难，也可以直接选择购买成品账号/);
-  assert.match(html,/有质保且稳定/);
-  assert.match(html,/我们可以用我刚才推荐的资源网站里面的共享美区id来下载ChatGPT/);
-  assert.match(html,/大概过程：注册账号——阅读对应设备的使用教程——购买节点/);
-  assert.doesNotMatch(html,/相关商业资源待核验，暂不展示/);
 });
