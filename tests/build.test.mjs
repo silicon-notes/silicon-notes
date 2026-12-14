@@ -57,3 +57,22 @@ for(const [name,data] of Object.entries({
 })){
   test('阻止发布 · '+name,t=>assert.notEqual(build(t,data).status,0));
 }
+
+test('001 教程的设备、官方链接、原文和索引',t=>{
+  const source=fs.readFileSync('content/001-chatgpt-start.md','utf8');
+  const r=build(t,{guide:source});
+  assert.equal(r.status,0,r.stderr);
+  const path='posts/chatgpt-start/';
+  const html=r.read(path+'index.html');
+  assert.equal(html.match(/role="tabpanel"/g).length,3);
+  assert.equal(html.match(/class="copy"/g).length,4);
+  assert.match(html,/下载安装谷歌邮箱 App/);
+  assert.match(html,/好家伙，最难的两步直接给我跳过去了。/);
+  assert.equal(html.match(/<section id="s[1-4]"/g).length,4);
+  for(const file of ['index.html','chatgpt/index.html','sitemap.xml','search.json']){
+    assert.ok(r.read(file).includes(path));
+  }
+  for(const text of [html,r.read('search.json')]){
+    assert.doesNotMatch(text,/有质保且稳定|购买成品账号|共享美区|审阅版|购买节点/);
+  }
+});

@@ -1,3 +1,4 @@
+import {guide} from './guide.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import MarkdownIt from 'markdown-it';
@@ -96,7 +97,7 @@ const additional=Object.entries(modules).map(([name,links])=>{
   });
   return `<section><h2>${esc(name)}</h2>${items.join('')}</section>`;
 }).join('');
-function page(route,title,desc,body,active='',post=false){
+function page(route,title,desc,body,active='',post=false,isGuide=false){
   const nav=(id,label)=>`<a href="${url(id?id+'/':'')}" ${active===id?'aria-current="page"':''}>${label}</a>`;
   const is404=route==='404.html';
   if(!is404)pages.push(route);
@@ -108,7 +109,8 @@ function page(route,title,desc,body,active='',post=false){
 ${is404?'<meta name="robots" content="noindex">':site?' <link rel="canonical" href="'+site+'/'+route+'"><meta property="og:url" content="'+site+'/'+route+'">':''}
 <link rel="icon" href="${url('assets/brand.svg')}">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sn-theme')||''}catch{}</script>
-<link href="${url('assets/style.css')}" rel="stylesheet"><script defer src="${url('assets/site.js')}"></script></head>
+<link href="${url('assets/style.css')}" rel="stylesheet"><script defer src="${url('assets/site.js')}"></script>
+${isGuide?`<link href="${url('assets/guide.css')}" rel="stylesheet"><script defer src="${url('assets/guide.js')}"></script>`:''}</head>
 <body data-base="${url()}"><a class="skip" href="#main">跳至正文</a>
 <header><div class="wrap bar">${brand}
 <nav id="nav" aria-label="主导航">${nav('','首页')}${nav('news','AI 动态')}
@@ -143,6 +145,10 @@ for(const t of topics){
 page('tags/','标签索引','根据主题标签浏览笔记。',`<div class="wrap inner"><div class="crumbs">${crumbs}标签索引</div><h1 id="tagTitle">标签索引</h1>${tags([...new Set(posts.flatMap(p=>p.tags))])}${postList(posts)}<p id="noTags" hidden>暂无匹配的笔记。</p></div>`,'tags');
 for(const p of posts){
   const t=byId[p.category];
+  if(p.layout==='device-guide'){
+    page(p.path,p.title,p.summary,guide(p,{url,esc,crumbs,topic:t,tags}),t.id,true,true);
+    continue;
+  }
   const toc=p.toc.length?`<aside><strong>本篇目录</strong>${p.toc.map(h=>`<a class="${h.tag}" href="#${encodeURIComponent(h.id)}">${esc(h.label)}</a>`).join('')}</aside>`:'';
   page(p.path,p.title,p.summary,`<div class="wrap inner"><div class="crumbs">${crumbs}<a href="${url(t.path)}">${t.title}</a></div>
 <div class="reading"><article><h1>${esc(p.title)}</h1><div class="meta"><time>${p.date}</time> · 硅基笔记 <button id="copy">${ico('copy',16)}复制链接</button></div>${tags(p.tags)}<div class="prose">${p.html}</div></article>${toc}</div></div>`,t.id,true);
