@@ -72,7 +72,12 @@ test('001 教程的设备、官方链接、原文和索引',t=>{
   for(const file of ['index.html','chatgpt/index.html','sitemap.xml','search.json']){
     assert.ok(r.read(file).includes(path));
   }
-  for(const text of [html,r.read('search.json')]){
-    assert.doesNotMatch(text,/有质保且稳定|购买成品账号|共享美区|审阅版|购买节点/);
+  for(const link of ['https://v1.xiaozhu235.com/zhuce/cd=IUugyryw','https://v1.xiaozhu235.com/zhuce/cd=A4hWuGwR','https://zhiheai.vip']){
+    assert.ok(html.includes('href="'+link+'"'));
   }
+  assert.match(html,/如果注册有困难，也可以直接选择购买成品账号/);
+  assert.match(html,/有质保且稳定/);
+  assert.match(html,/我们可以用我刚才推荐的资源网站里面的共享美区id来下载ChatGPT/);
+  assert.match(html,/大概过程：注册账号——阅读对应设备的使用教程——购买节点/);
+  assert.doesNotMatch(html,/相关商业资源待核验，暂不展示/);
 });
